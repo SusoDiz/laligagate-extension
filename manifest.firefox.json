@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "#LaLigaGate: Detector de bloqueos",
+  "short_name": "#LaLigaGate",
+  "version": "2.0.0",
+  "description": "Detecta bloqueos de LaLiga en España por operadora, analiza IPs IPv4/IPv6, Cloudflare y otros CDN en tiempo real.",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "tabs",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "icons": {
+    "16": "icons/cf-blocked-16.png",
+    "48": "icons/cf-blocked-48.png",
+    "128": "icons/cf-blocked-128.png"
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "#LaLigaGate: Detector de bloqueos",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/cf-off-16.png",
+      "48": "icons/cf-off-48.png",
+      "128": "icons/cf-off-128.png"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "laligagate-detector@susodiz.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

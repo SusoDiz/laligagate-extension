@@ -1,0 +1,36 @@
+# Build outputs & packaged extensions
+dist/
+build/
+web-ext-artifacts/
+*.zip
+*.xpi
+*.crx
+*.pem
+
+# Environment & secrets
+.env
+.env.*
+
+# Dependencies, logs & coverage
+node_modules/
+coverage/
+*.log
+npm-debug.log*
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+*.bak

@@ -1,184 +1,328 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
   <meta charset="UTF-8">
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html { 
-      width: 350px;
-      margin: 0; 
-      padding: 0;
-    }
-
-    body { 
-      width: 350px;
-      margin: 0; 
-      padding: 0;
-      font-family: 'Segoe UI', sans-serif; 
-      color: #333; 
-      background-color: #fcfcfc;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-    }
-    
-    h2 { 
-      margin: 0 0 10px 0; 
-      font-size: 16px; 
-      text-align: center; 
-      border-bottom: 2px solid #eee; 
-      padding-bottom: 10px; 
-      color: #444;
-      flex-shrink: 0;
-    }
-    
-    .status-box { 
-      padding: 12px; 
-      border-radius: 6px; 
-      margin-bottom: 10px; 
-      text-align: center; 
-      color: white; 
-      font-weight: bold; 
-      font-size: 14px; 
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      flex-shrink: 0;
-    }
-    
-    /* Colores uso de Cloudflare */
-    .cf-yes { background-color: #f38020; } 
-    .cf-no { background-color: #95a5a6; } 
-    
-    /* Bloque de info de bloqueos */
-    .block-blocked { background-color: #e74c3c; color: #ffffff; } /* Rojo: Actualmente bloqueada */
-    .block-listed { background-color: #f39c12; color: #ffffff; } /* Naranja: Listada pero no activa */
-    .block-safe { background-color: #27ae60; } /* Verde: Limpia */
-    
-    .label { 
-      font-size: 11px; 
-      text-transform: uppercase; 
-      letter-spacing: 1px; 
-      color: #7f8c8d; 
-      margin-bottom: 5px; 
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    #isp-blocked-container,
-    #isp-listed-container {
-      flex-shrink: 0;
-      min-height: 0;
-    }
-
-    #isp-blocked-container .label,
-    #isp-listed-container .label {
-      margin-bottom: 5px;
-    }
-    
-    .details { 
-      font-size: 12px; 
-      background: #eee; 
-      padding: 8px; 
-      border-radius: 4px; 
-      color: #2c3e50;
-      flex-shrink: 0;
-    }
-
-    .row { 
-      display: flex; 
-      justify-content: space-between; 
-      margin-bottom: 4px; 
-    }
-    
-    /* Estilos para ISPs */
-    .isp-block { 
-      background: #f5f5f5; 
-      border-left: 4px solid #e74c3c; 
-      padding: 8px; 
-      margin: 6px 0; 
-      border-radius: 3px;
-      font-size: 12px;
-    }
-    
-    .isp-block.listed {
-      border-left-color: #f39c12;
-    }
-    
-    .isp-name { 
-      font-weight: bold; 
-      color: #2c3e50; 
-      margin-bottom: 2px;
-    }
-    
-    .isp-timestamp { 
-      font-size: 11px; 
-      color: #7f8c8d;
-    }
-
-    .isp-container { 
-      max-height: 150px;
-      overflow-y: auto;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      margin-bottom: 10px;
-      flex-grow: 0;
-    }
-
-    hr {
-      border: 0; 
-      border-top: 1px solid #e0e0e0; 
-      margin: 10px 0;
-      flex-shrink: 0;
-    }
-
-    #cf-status {
-      flex-shrink: 0;
-    }
-
-    #cf-details {
-      flex-shrink: 0;
-    }
-
-    p {
-      font-size: 12px; 
-      color: #666; 
-      margin: 10px 0 0 0;
-      flex-shrink: 0;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>#LaLigaGate: Detector de bloqueos</title>
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h2>#LaLigaGate</h2>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
-  <div class="label">Estado de bloqueo</div>
-  <div id="block-status" class="status-box block-safe">Cargando...</div>
-  
-  <!-- Contenedor para mostrar ISPs que bloquean -->
-  <div id="isp-blocked-container" style="display:none;">
-    <div class="label">Bloqueado por:</div>
-    <div id="isp-blocked-list" class="isp-container"></div>
-  </div>
-  
-  <!-- Contenedor para mostrar ISPs que tienen listado pero no bloquean -->
-  <div id="isp-listed-container" style="display:none;">
-    <div class="label">Históricamente bloqueado por:</div>
-    <div id="isp-listed-list" class="isp-container"></div>
-  </div>
+  <header class="app-header">
+    <div class="brand">
+      <img id="brand-icon" src="icons/cf-off-48.png" alt="" width="24" height="24" class="brand-icon">
+      <div class="brand-text">
+        <h1>#LaLigaGate</h1>
+        <span class="version-pill">v2.0</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button
+        type="button"
+        id="btn-refresh"
+        class="icon-btn"
+        aria-label="Actualizar datos de bloqueos"
+        title="Actualizar datos ahora"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+      <a
+        href="https://hayahora.futbol/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="icon-btn"
+        aria-label="Abrir hayahora.futbol en una nueva pestaña"
+        title="Abrir hayahora.futbol"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/>
+          <line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </a>
+    </div>
+  </header>
 
-  <hr style="border: 0; border-top: 1px solid #e0e0e0; margin: 15px 0;">
+  <button type="button" id="global-strip" class="global-strip" aria-label="Ver estado global de bloqueos en España">
+    <span id="global-dot" class="status-dot dot-neutral" aria-hidden="true"></span>
+    <span id="global-strip-text" class="global-strip-text">Consultando estado global...</span>
+    <span id="global-strip-age" class="global-strip-age"></span>
+  </button>
 
-  <div class="label">Infraestructura</div>
-  <div id="cf-status" class="status-box cf-no">Analizando...</div>
-  
-  <div id="cf-details" class="details" style="display:none;">
-    <div class="row"><span>Ray ID:</span> <strong id="ray-id">-</strong></div>
-    <div class="row"><span>Caché:</span> <strong id="cache-status">-</strong></div>
-  </div>
+  <nav class="tab-bar" aria-label="Secciones de la extensión">
+    <div role="tablist" aria-label="Vistas principales" class="tablist">
+      <button
+        type="button"
+        role="tab"
+        id="tab-current"
+        aria-selected="true"
+        aria-controls="panel-current"
+        class="tab-btn"
+      >
+        Esta web
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-manual"
+        aria-selected="false"
+        aria-controls="panel-manual"
+        tabindex="-1"
+        class="tab-btn"
+      >
+        Comprobar
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-spain"
+        aria-selected="false"
+        aria-controls="panel-spain"
+        tabindex="-1"
+        class="tab-btn"
+      >
+        España y ajustes
+      </button>
+    </div>
+  </nav>
 
-  <p style="font-size: 12px; color: #666; margin-top: 12px;"><b>ℹ️ Nota:</b> Esta comprobación no significa que el sitio no esté afectado. Solo se rastrean las IPs más populares. Con Cloudflare, hay aproximadamente <b>500 IPs</b> bloqueadas por partido.</p>
+  <main class="main-content scroller">
+    <!-- TAB 1: CURRENT WEBSITE -->
+    <section
+      id="panel-current"
+      role="tabpanel"
+      aria-labelledby="tab-current"
+      class="tab-panel"
+    >
+      <div id="current-status-card" class="hero-card hero-neutral">
+        <div class="hero-header">
+          <span id="current-status-icon" class="hero-icon" aria-hidden="true">⏳</span>
+          <div class="hero-copy">
+            <h2 id="current-status-title" class="hero-title">Analizando pestaña...</h2>
+            <p id="current-status-subtitle" class="hero-subtitle">Comprobando IP e infraestructura</p>
+          </div>
+        </div>
+      </div>
 
-  <script src="popup.js"></script>
+      <div id="current-error-banner" class="alert-banner" hidden>
+        <span class="alert-icon" aria-hidden="true">⚡</span>
+        <div class="alert-body">
+          <strong id="current-error-title">Error de conexión detectado</strong>
+          <p id="current-error-desc"></p>
+        </div>
+      </div>
+
+      <div id="current-blocked-section" class="card-section" hidden>
+        <h3 class="section-label">Bloqueado actualmente por</h3>
+        <ul id="current-blocked-list" class="isp-list"></ul>
+      </div>
+
+      <div id="current-historical-section" class="card-section" hidden>
+        <h3 class="section-label">Historial de bloqueos recientes</h3>
+        <ul id="current-historical-list" class="isp-list"></ul>
+      </div>
+
+      <div id="current-tech-card" class="info-card" hidden>
+        <div class="info-card-header">
+          <h3 class="section-label">Detalles técnicos</h3>
+          <button type="button" id="btn-resolve-dns" class="text-btn" hidden>
+            Resolver DNS (IPv4/IPv6)
+          </button>
+        </div>
+
+        <dl class="meta-grid">
+          <div class="meta-row">
+            <dt>Dominio</dt>
+            <dd id="current-domain" class="mono">-</dd>
+          </div>
+          <div class="meta-row">
+            <dt>Infraestructura</dt>
+            <dd id="current-infra">-</dd>
+          </div>
+          <div id="current-cf-ray-row" class="meta-row" hidden>
+            <dt>CF-Ray / POP</dt>
+            <dd id="current-cf-ray" class="mono">-</dd>
+          </div>
+          <div id="current-cf-cache-row" class="meta-row" hidden>
+            <dt>Caché CF</dt>
+            <dd id="current-cf-cache" class="mono">-</dd>
+          </div>
+        </dl>
+
+        <div class="ip-section">
+          <div class="ip-section-header">
+            <span class="sub-label">IPs analizadas</span>
+            <span id="current-dns-resolver" class="resolver-pill" hidden></span>
+          </div>
+          <ul id="current-ip-list" class="ip-chip-list"></ul>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        <strong>Nota:</strong> Los datos proceden de <strong>hayahora.futbol</strong> (IPs más populares de Cloudflare y otros CDN). Que aparezca sin bloqueos no descarta afecciones en IPs no monitorizadas.
+      </p>
+    </section>
+
+    <!-- TAB 2: MANUAL CHECKER -->
+    <section
+      id="panel-manual"
+      role="tabpanel"
+      aria-labelledby="tab-manual"
+      class="tab-panel"
+      hidden
+    >
+      <form id="manual-form" class="manual-form" novalidate>
+        <label for="manual-input" class="form-label">Dominio, URL o dirección IP (IPv4 / IPv6)</label>
+        <p id="manual-hint" class="form-hint">Ejemplo: marca.com, 104.21.10.5 o 2606:4700:20::681a:858</p>
+        <div class="input-row">
+          <input
+            type="text"
+            id="manual-input"
+            name="query"
+            class="text-input"
+            placeholder="ejemplo.com o 104.21.x.x"
+            aria-describedby="manual-hint manual-error"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          >
+          <button type="submit" id="manual-submit" class="primary-btn">Comprobar</button>
+        </div>
+        <p id="manual-error" class="form-error" role="alert" hidden></p>
+      </form>
+
+      <div id="recent-checks-section" class="recent-section" hidden>
+        <h2 class="section-label">Comprobaciones recientes</h2>
+        <div id="recent-checks-list" class="recent-chips"></div>
+      </div>
+
+      <div id="manual-result" class="manual-result" hidden>
+        <div id="manual-status-card" class="hero-card hero-neutral">
+          <div class="hero-header">
+            <span id="manual-status-icon" class="hero-icon" aria-hidden="true">🔍</span>
+            <div class="hero-copy">
+              <h2 id="manual-status-title" class="hero-title"></h2>
+              <p id="manual-status-subtitle" class="hero-subtitle"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="manual-blocked-section" class="card-section" hidden>
+          <h3 class="section-label">Bloqueado actualmente por</h3>
+          <ul id="manual-blocked-list" class="isp-list"></ul>
+        </div>
+
+        <div id="manual-historical-section" class="card-section" hidden>
+          <h3 class="section-label">Historial de bloqueos</h3>
+          <ul id="manual-historical-list" class="isp-list"></ul>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-header">
+            <h3 class="section-label">Resultado DNS e infraestructura</h3>
+            <span id="manual-resolver" class="resolver-pill" hidden></span>
+          </div>
+          <dl class="meta-grid">
+            <div class="meta-row">
+              <dt>Objetivo</dt>
+              <dd id="manual-target" class="mono">-</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Infraestructura</dt>
+              <dd id="manual-infra">-</dd>
+            </div>
+          </dl>
+          <div class="ip-section">
+            <span class="sub-label">IPs resueltas / comprobadas</span>
+            <ul id="manual-ip-list" class="ip-chip-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SPAIN GLOBAL STATUS & SETTINGS -->
+    <section
+      id="panel-spain"
+      role="tabpanel"
+      aria-labelledby="tab-spain"
+      class="tab-panel"
+      hidden
+    >
+      <div class="info-card">
+        <div class="info-card-header">
+          <h2 class="card-heading">Estado global en España</h2>
+          <button type="button" id="btn-force-sync" class="text-btn">Actualizar ahora</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span id="stat-active" class="stat-value">0</span>
+            <span class="stat-label">IPs bloqueadas</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-monitored" class="stat-value">0</span>
+            <span class="stat-label">IPs rastreadas</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-historical" class="stat-value">0</span>
+            <span class="stat-label">Con historial</span>
+          </div>
+        </div>
+
+        <ul id="global-isp-list" class="global-isp-list"></ul>
+
+        <p id="sync-meta-text" class="sync-meta">Sin datos sincronizados todavía.</p>
+      </div>
+
+      <div class="info-card">
+        <h2 class="card-heading">Preferencias</h2>
+
+        <div class="setting-group">
+          <label for="setting-isp" class="form-label">Tu operadora habitual (ISP)</label>
+          <p id="setting-isp-hint" class="form-hint">Prioriza el icono, el contador y los avisos según tu conexión.</p>
+          <select id="setting-isp" class="select-input" aria-describedby="setting-isp-hint">
+            <option value="">Todas las operadoras</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="setting-theme" class="form-label">Tema visual</label>
+          <select id="setting-theme" class="select-input">
+            <option value="auto">Automático (sistema)</option>
+            <option value="light">Claro</option>
+            <option value="dark">Oscuro</option>
+          </select>
+        </div>
+
+        <fieldset class="checkbox-fieldset">
+          <legend class="form-label">Notificaciones de escritorio</legend>
+
+          <label for="setting-notify-site" class="checkbox-row">
+            <input type="checkbox" id="setting-notify-site" class="native-checkbox">
+            <span>Avisar al visitar una web bloqueada</span>
+          </label>
+
+          <label for="setting-notify-wave" class="checkbox-row">
+            <input type="checkbox" id="setting-notify-wave" class="native-checkbox">
+            <span>Avisar al comenzar o terminar bloqueos (España o tu operadora)</span>
+          </label>
+        </fieldset>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Fuente: <a href="https://hayahora.futbol/" target="_blank" rel="noopener noreferrer">hayahora.futbol</a></span>
+    <span id="footer-sync-status">Refresco cada 5 min</span>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

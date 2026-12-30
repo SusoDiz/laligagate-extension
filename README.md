@@ -1,51 +1,99 @@
 # 🛡️ #LaLigaGate: Detector de bloqueos
 
-![Version](https://img.shields.io/badge/version-1.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-2.0.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Manifest](https://img.shields.io/badge/Manifest-V3-orange) ![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Firefox-compatible-brightgreen)
 
-Herramienta de análisis de red para navegadores basada en Chromium. Detecta infraestructura de Cloudflare y verifica si el dominio o IP visitado se encuentra en listas públicas de bloqueo técnico.
+Extensión de análisis técnico para navegadores **Chromium (Chrome, Edge, Brave, Opera, Vivaldi)** y **Firefox**. Detecta en tiempo real si el sitio web que visitas está afectado por los bloqueos de IP de **#LaLigaGate** en España, muestra el desglose por operadora e identifica su infraestructura (Cloudflare, Cloudflare R2, Vercel, Fastly, AWS CloudFront, GitHub Pages y otros CDN).
 
-## 🚀 Funcionalidades
+---
 
-* **⚡ Detector de Cloudflare:** Analiza las cabeceras HTTP (`Server`, `CF-Ray`) para identificar si el sitio web usa la red de Cloudflare.
-* **⚠️ Monitor de Bloqueos Inteligente:** Consulta automáticamente la API pública de [hayahora.futbol](https://hayahora.futbol) para verificar si la IP actual está bloqueada.
-  * **🔴 Rojo:** Actualmente bloqueada por uno o más ISPs
-  * **🟡 Naranja:** Listada históricamente pero no actualmente bloqueada
-  * **🟢 Verde:** Sin bloqueos detectados
-* **📊 Análisis por Operadora:** Muestra qué ISPs tienen la IP bloqueada o la han bloqueado en el pasado, con timestamps exactos.
-* **⏰ Historial de Cambios:** Registra cuándo se aplicaron/removieron los bloqueos para cada operadora.
-* **🚦 Semáforo de Estado:**
-    * ⚪ **Gris (`cf-off.png`):** Web normal / No listada / Sin Cloudflare
-    * 🟡 **Amarillo (`cf-warning.png`):** Listada históricamente pero NO actualmente bloqueada
-    * 🟠 **Naranja (`cf-on.png`):** Web usando Cloudflare (pero sin bloqueos activos)
-    * 🔴 **Rojo (`cf-blocked.png`):** Web ACTUALMENTE bloqueada por uno o más ISPs
-* **🔒 Privacidad:** Todo el análisis se realiza localmente. No se envían datos de navegación a servidores externos.
+## 🚀 Novedades en v2.0.0
+
+- **🧠 Persistencia real en Manifest V3:** Índice compacto almacenado en `storage.local` (~600 KB frente a los ~6 MB del JSON original) y estado por pestaña en `storage.session`, eliminando falsos negativos cuando el service worker se suspende.
+- **⚡ Sincronización cada 5 min con caché condicional (`ETag`):** Respuestas `304 Not Modified` casi sin consumo de datos durante los partidos, más botón de actualización manual instantánea.
+- **🌐 Soporte completo Multi-IP e IPv6 (RFC 5952):** Resuelve y evalúa todos los registros `A` (IPv4) y `AAAA` (IPv6) mediante DoH multi-proveedor (Google DNS, Cloudflare `1.1.1.1`, Quad9) y detecta cortes reales de conexión (`webRequest.onErrorOccurred`).
+- **📊 Historial preciso de bloqueos:** Diferencia entre *bloqueada actualmente*, *bloqueada históricamente* (con recuento real de bloqueos, fecha y duración del último corte) y *monitorizada sin bloqueos* (corrigiendo falsos avisos históricos).
+- **📡 Panel global de España:** Consulta en cualquier momento si hay bloqueos activos ahora mismo en España y cuántas IPs bloquea cada operadora (**Movistar, DIGI, Orange, Vodafone y MásMóvil**).
+- **🎯 Selector de tu operadora habitual (ISP):** Prioriza el icono, el badge numérico y los avisos según tu conexión, diferenciando cuando una web está bloqueada en tu operadora frente a cuando solo lo está en otros ISPs.
+- **🔍 Buscador manual integrado:** Comprueba cualquier dominio, URL o IP (IPv4/IPv6) desde el popup sin tener que abrir la página, con historial reciente de sesión.
+- **🔔 Notificaciones de escritorio configurables:** Avisos opcionales (con anti-spam) al visitar webs bloqueadas o al comenzar/terminar oleadas de bloqueos en España o en tu operadora.
+- **🌗 Rediseño moderno y modo oscuro automático:** Interfaz accesible con soporte nativo para tema claro/oscuro automático o manual, copia rápida de IPs, detección ampliada de CDN y POP de Cloudflare (`CF-Ray`).
+- **🦊 Compatibilidad con Firefox MV3 y script de empaquetado:** Manifiestos separados e iconos dedicados en tamaños reales (`16×16`, `48×48`, `128×128`).
+
+---
+
+## 🚦 Semáforo en la barra del navegador
+
+| Icono | Badge | Significado |
+| --- | --- | --- |
+| 🔴 **Rojo** (`cf-blocked`) | Nº de ISPs (rojo) | Web **bloqueada actualmente** (en tu operadora o en España si tienes «Todas») |
+| 🟡 **Amarillo** (`cf-warning`) | Nº de ISPs (ámbar) | **Bloqueada actualmente en otros ISPs**, pero libre en tu operadora seleccionada |
+| 🟡 **Amarillo** (`cf-warning`) | *(vacío)* | **Bloqueada históricamente** en el pasado, sin bloqueo activo en este momento |
+| 🟠 **Naranja** (`cf-on`) | *(vacío)* | Web usando **Cloudflare**, sin bloqueos activos ni históricos |
+| ⚪ **Gris** (`cf-off`) | *(vacío)* | Web normal sin Cloudflare ni bloqueos (o página interna del navegador) |
+
+---
 
 ## 📥 Instalación
 
-### Desde la Chrome Web Store
-*(Enlace pendiente de aprobación)*
+### Chrome / Edge / Brave / Vivaldi (Modo Desarrollador)
+1. Clona o descarga este repositorio.
+2. Abre `chrome://extensions/` (o `edge://extensions/`, `brave://extensions/`).
+3. Activa el **Modo de desarrollador**.
+4. Haz clic en **Cargar descomprimida** (*Load unpacked*) y selecciona la carpeta raíz del repositorio (o `dist/chrome/` tras ejecutar el script de build).
 
-### Instalación Manual (Modo Desarrollador)
-Si quieres probar la última versión del código o auditarlo:
+### Firefox (Temporal o empaquetada)
+1. Ejecuta `node scripts/build.mjs` para generar `dist/firefox/` y `dist/laligagate-firefox-v2.0.0.zip`.
+2. Abre `about:debugging#/runtime/this-firefox`.
+3. Haz clic en **Cargar complemento temporal...** y selecciona `dist/firefox/manifest.json`.
 
-1.  Descarga este repositorio (botón `Code` > `Download ZIP`) y descomprímelo.
-2.  Abre tu navegador (Chrome, Edge, Brave).
-3.  Ve a `chrome://extensions/`.
-4.  Activa el **"Modo de desarrollador"** (esquina superior derecha).
-5.  Haz clic en **"Cargar descomprimida"** (Load unpacked).
-6.  Selecciona la carpeta donde has descomprimido los archivos.
+---
 
-## 🛠️ Tecnologías
+## 🛠️ Desarrollo, empaquetado y tests
 
-* JavaScript (ES6)
-* Manifest V3
-* Chrome WebRequest API
+No requiere dependencias de `npm` (usa Node.js 22+ nativo y Python + Pillow solo si regeneras iconos).
 
-## 📄 Créditos y Datos
+```bash
+# Ejecutar la suite completa de tests unitarios e integración
+node --test
 
-Esta extensión es un proyecto independiente desarrollado por **SusoDiz**.
-Los datos de bloqueos se obtienen de la API pública y abierta del proyecto **hayahora.futbol**.
+# Generar paquetes listos para Chrome Web Store y Firefox AMO en dist/
+node scripts/build.mjs
 
-## ⚖️ Aviso Legal
+# (Opcional) Regenerar los iconos 16/48/128px RGBA desde los originales de 128px
+python3 scripts/generate-icons.py
+```
 
-Esta herramienta tiene fines únicamente informativos y técnicos de análisis de red. No está afiliada a "LaLiga", "Cloudflare" ni a ningún operador de telefonía. El término "#LaLigaGate" se utiliza como referencia al movimiento social de transparencia digital.
+### Estructura del proyecto
+
+```text
+├── manifest.json            # Manifiesto Chrome MV3
+├── manifest.firefox.json    # Manifiesto Firefox MV3 (Gecko)
+├── background.js            # Service Worker / Event Page MV3
+├── popup.html / .css / .js  # Interfaz del popup (3 pestañas, tema claro/oscuro)
+├── lib/
+│   ├── api.js               # Capa de compatibilidad Chrome/Firefox WebExtensions
+│   ├── blocklist.js         # Indexador compacto de hayahora.futbol y evaluador multi-IP
+│   ├── constants.js         # Constantes, ISPs, iconos y errores de red
+│   ├── doh.js               # Resolución DNS-over-HTTPS (A + AAAA) con fallback
+│   └── ip-utils.js          # IPv4/IPv6 RFC 5952, CIDR Cloudflare y detección CDN
+├── icons/                   # Iconos RGBA en 16×16, 48×48 y 128×128
+├── scripts/                 # Empaquetador Chrome/Firefox y generador de iconos
+├── tests/                   # Tests automatizados (node --test)
+├── CHROMEWEBSTORE.md        # Ficha y checklist para publicar en Chrome Web Store
+└── PRIVACY.md               # Política de privacidad
+```
+
+---
+
+## 🔒 Privacidad
+
+El cotejo contra la lista de bloqueos se ejecuta localmente en tu navegador. Consulta todos los detalles en [PRIVACY.md](PRIVACY.md).
+
+---
+
+## 📄 Créditos y Aviso Legal
+
+Proyecto independiente desarrollado por **SusoDiz** bajo licencia **GPL-3.0** (ver [LICENSE](LICENSE)).
+Los datos de estado de bloqueos proceden del proyecto abierto y comunitario **[hayahora.futbol](https://hayahora.futbol/)**.
+
+Esta herramienta tiene fines exclusivamente informativos y de análisis técnico de red. No está afiliada a LaLiga, Cloudflare ni a ningún operador de telecomunicaciones.
