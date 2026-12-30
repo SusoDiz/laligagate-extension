@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "#LaLigaGate: Detector de bloqueos",
   "short_name": "#LaLigaGate",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Detecta bloqueos de LaLiga en España por operadora, analiza IPs IPv4/IPv6, Cloudflare y otros CDN en tiempo real.",
   "permissions": [
     "webRequest",
@@ -40,6 +40,9 @@
       "data_collection_permissions": {
         "required": ["none"]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "140.0"
     }
   }
 }

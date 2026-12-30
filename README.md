@@ -1,8 +1,8 @@
 # 🛡️ #LaLigaGate: Detector de bloqueos
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Manifest](https://img.shields.io/badge/Manifest-V3-orange) ![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Firefox-compatible-brightgreen)
+![Version](https://img.shields.io/badge/version-2.0.1-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Manifest](https://img.shields.io/badge/Manifest-V3-orange) ![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Firefox%20%7C%20Android-compatible-brightgreen)
 
-Extensión de análisis técnico para navegadores **Chromium (Chrome, Edge, Brave, Opera, Vivaldi)** y **Firefox**. Detecta en tiempo real si el sitio web que visitas está afectado por los bloqueos de IP de **#LaLigaGate** en España, muestra el desglose por operadora e identifica su infraestructura (Cloudflare, Cloudflare R2, Vercel, Fastly, AWS CloudFront, GitHub Pages y otros CDN).
+Extensión de análisis técnico para navegadores **Chromium (Chrome, Edge, Brave, Opera, Vivaldi)**, **Firefox** y **navegadores Android con soporte de extensiones** (Firefox para Android, Edge/Kiwi/Mises/Quetta). Detecta en tiempo real si el sitio web que visitas está afectado por los bloqueos de IP de **#LaLigaGate** en España, muestra el desglose por operadora e identifica su infraestructura (Cloudflare, Cloudflare R2, Vercel, Fastly, AWS CloudFront, GitHub Pages y otros CDN).
 
 ---
 
@@ -17,7 +17,7 @@ Extensión de análisis técnico para navegadores **Chromium (Chrome, Edge, Brav
 - **🔍 Buscador manual integrado:** Comprueba cualquier dominio, URL o IP (IPv4/IPv6) desde el popup sin tener que abrir la página, con historial reciente de sesión.
 - **🔔 Notificaciones de escritorio configurables:** Avisos opcionales (con anti-spam) al visitar webs bloqueadas o al comenzar/terminar oleadas de bloqueos en España o en tu operadora.
 - **🌗 Rediseño moderno y modo oscuro automático:** Interfaz accesible con soporte nativo para tema claro/oscuro automático o manual, copia rápida de IPs, detección ampliada de CDN y POP de Cloudflare (`CF-Ray`).
-- **🦊 Compatibilidad con Firefox MV3 y script de empaquetado:** Manifiestos separados e iconos dedicados en tamaños reales (`16×16`, `48×48`, `128×128`).
+- **🦊 Compatibilidad con Firefox (escritorio y Android) y navegadores móviles:** Manifiestos separados (`gecko` + `gecko_android`), diseño adaptable a pantallas táctiles con `pointer: coarse` e iconos dedicados en tamaños reales (`16×16`, `48×48`, `128×128`).
 
 ---
 
@@ -41,10 +41,10 @@ Extensión de análisis técnico para navegadores **Chromium (Chrome, Edge, Brav
 3. Activa el **Modo de desarrollador**.
 4. Haz clic en **Cargar descomprimida** (*Load unpacked*) y selecciona la carpeta raíz del repositorio (o `dist/chrome/` tras ejecutar el script de build).
 
-### Firefox (Temporal o empaquetada)
-1. Ejecuta `node scripts/build.mjs` para generar `dist/firefox/` y `dist/laligagate-firefox-v2.0.0.zip`.
-2. Abre `about:debugging#/runtime/this-firefox`.
-3. Haz clic en **Cargar complemento temporal...** y selecciona `dist/firefox/manifest.json`.
+### Firefox (escritorio y Android)
+1. Ejecuta `node scripts/build.mjs` para generar `dist/firefox/` y `dist/laligagate-firefox-v2.0.1.zip`.
+2. En escritorio: abre `about:debugging#/runtime/this-firefox`, haz clic en **Cargar complemento temporal...** y selecciona `dist/firefox/manifest.json`.
+3. En Android: una vez firmada/publicada en AMO (el manifiesto incluye `gecko_android`), instálala directamente en Firefox para Android. Para navegadores Android basados en Chromium con soporte de extensiones (Kiwi, Edge, Mises, Quetta), carga `dist/laligagate-chrome-v2.0.1.zip`.
 
 ---
 

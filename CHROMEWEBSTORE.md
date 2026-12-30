@@ -138,6 +138,7 @@ SusoDiz
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 2.0.1 | 2026-12-30 | Interfaz responsive y controles táctiles para navegadores Android (Firefox para Android y navegadores Chromium móviles) y declaración `gecko_android` en el manifiesto de Firefox. | Draft |
 | 2.0.0 | 2026-12-30 | Reescritura completa Manifest V3 con persistencia en almacenamiento, soporte multi-IP e IPv6, detección de cortes de red, estado global de España en tiempo real, selector de operadora habitual, comprobador manual de dominios/IPs, notificaciones configurables, rediseño con modo oscuro automático, caché condicional ETag cada 5 min, iconos dedicados 16/48/128px y soporte para Firefox. | Draft |
 | 1.2 | 2025-12-16 | Diferenciación entre bloqueada y listada; lista de bloqueos por ISP. | — |
 | 1.1 | 2025-12-13 | Resolución DNS externa y corrección de icono en páginas internas. | — |
@@ -150,7 +151,7 @@ SusoDiz
 ### Known Issues / Limitations
 - Only IPs monitored by the community project `hayahora.futbol` are tracked (~3,900+ popular Cloudflare and CDN IPs). A clean result does not guarantee that an unmonitored IP is unaffected.
 - `http://*/*` and `https://*/*` host permissions are strictly used for passive main-frame header/IP/error observation and DoH/API fetches; no content scripts are injected into webpages and page DOM/content is never read.
-- To build the clean submission ZIP excluding development and documentation files, run `node scripts/build.mjs` and upload `dist/laligagate-chrome-v2.0.0.zip`.
+- To build the clean submission ZIP excluding development and documentation files, run `node scripts/build.mjs` and upload `dist/laligagate-chrome-v2.0.1.zip`.
 
 ### Rejection History
 *(Ninguna registrada)*

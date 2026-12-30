@@ -35,6 +35,7 @@ test('Chrome and Firefox manifests are valid MV3, synced in version, and referen
   assert.deepEqual(firefox.background.scripts, ['background.js']);
   assert.ok(firefox.browser_specific_settings?.gecko?.id);
   assert.ok(firefox.browser_specific_settings?.gecko?.data_collection_permissions?.required);
+  assert.ok(firefox.browser_specific_settings?.gecko_android?.strict_min_version);
 
   // Verify every declared icon size matches actual PNG dimensions
   for (const manifest of [chrome, firefox]) {
@@ -73,6 +74,10 @@ test('MV3 CSP, XSS safety, and async/await hygiene checks', () => {
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'No inline <script> allowed in popup.html');
   assert.ok(!/\son[a-z]+\s*=/i.test(html), 'No inline event handlers allowed in popup.html');
   assert.ok(html.includes('<meta name="color-scheme" content="light dark">'));
+
+  const css = fs.readFileSync(path.join(ROOT, 'popup.css'), 'utf8');
+  assert.ok(css.includes('@media (pointer: coarse)'), 'Mobile touch layout media query expected');
+  assert.ok(css.includes('max-width: 100%'), 'Responsive width expected for mobile popups');
 
   const jsFiles = [
     'background.js',

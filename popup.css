@@ -190,6 +190,7 @@
 
 html {
   width: 390px;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   background-color: var(--bg);
@@ -198,7 +199,8 @@ html {
 }
 
 body {
-  width: 390px;
+  width: 100%;
+  min-width: 0;
   max-height: 580px;
   margin: 0;
   padding: 0;
@@ -1130,6 +1132,115 @@ body {
 
 .app-footer a:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 389px) {
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-header,
+  .global-strip,
+  .main-content,
+  .app-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  .primary-btn {
+    width: 100%;
+  }
+
+  .stats-grid {
+    gap: 4px;
+  }
+}
+
+/* Mobile & touch browsers (Firefox for Android, Edge/Kiwi/Mises/Quetta Android) */
+@media (pointer: coarse) {
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    min-height: 100dvh;
+    max-height: none;
+  }
+
+  body {
+    overflow-y: auto;
+    font-size: 14px;
+  }
+
+  .app-header {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: 12px;
+  }
+
+  .global-strip {
+    min-height: 42px;
+    padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    font-size: 12.5px;
+  }
+
+  .tab-bar {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .main-content {
+    overflow-y: visible;
+    padding: 14px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
+  }
+
+  .app-footer {
+    padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .tab-btn {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .text-input,
+  .select-input,
+  .primary-btn {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .copy-btn,
+  .recent-chip,
+  .text-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .checkbox-row {
+    min-height: 40px;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+
+  .native-checkbox {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
